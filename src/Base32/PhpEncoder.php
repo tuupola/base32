@@ -43,7 +43,7 @@ class PhpEncoder extends BaseEncoder
      */
     public function encode(string $data): string
     {
-        if (empty($data)) {
+        if ($data === "") {
             return "";
         }
 
@@ -82,7 +82,7 @@ class PhpEncoder extends BaseEncoder
      */
     public function decode(string $data): string
     {
-        if (empty($data)) {
+        if ($data === "") {
             return "";
         }
 
