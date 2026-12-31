@@ -184,6 +184,19 @@ class Base32Test extends TestCase
         $this->assertEquals($data, $decoded);
     }
 
+    public function testShouldUseGmpEncoderWhenAvailable()
+    {
+        if (!function_exists("gmp_init")) {
+            $this->markTestSkipped("GMP extension is not available.");
+        }
+
+        $encoder = (function () {
+            return $this->encoder;
+        })->call(new Base32);
+
+        $this->assertInstanceOf(GmpEncoder::class, $encoder);
+    }
+
     public function testShouldUseDefaultCharacterSet()
     {
         $data = "Hello world!";
