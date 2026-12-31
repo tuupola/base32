@@ -471,6 +471,45 @@ class Base32Test extends TestCase
         $this->assertEquals($data, Base32Proxy::decodeInteger($encoded5));
     }
 
+    /**
+     * @dataProvider configurationProvider
+     */
+    public function testShouldEncodeAndDecodeStringZero($configuration)
+    {
+        $data = "0";
+
+        $php = new PhpEncoder($configuration);
+        $gmp = new GmpEncoder($configuration);
+        $base32 = new Base32($configuration);
+
+        $encoded = $php->encode($data);
+        $encoded2 = $gmp->encode($data);
+        $encoded4 = $base32->encode($data);
+
+        Base32Proxy::$options = $configuration;
+        $encoded5 = Base32Proxy::encode($data);
+
+        $this->assertNotEquals("", $encoded);
+        $this->assertEquals($encoded2, $encoded);
+        $this->assertEquals($encoded4, $encoded);
+        $this->assertEquals($encoded5, $encoded);
+
+        $this->assertEquals($data, $php->decode($encoded));
+        $this->assertEquals($data, $gmp->decode($encoded2));
+        $this->assertEquals($data, $base32->decode($encoded4));
+        $this->assertEquals($data, Base32Proxy::decode($encoded5));
+    }
+
+    public function testShouldEncodeStringZeroToKnownValue()
+    {
+        $this->assertEquals("GA======", (new PhpEncoder)->encode("0"));
+        $this->assertEquals("GA======", (new GmpEncoder)->encode("0"));
+        $this->assertEquals("GA======", (new Base32)->encode("0"));
+        $this->assertEquals("0", (new PhpEncoder)->decode("GA======"));
+        $this->assertEquals("0", (new GmpEncoder)->decode("GA======"));
+        $this->assertEquals("0", (new Base32)->decode("GA======"));
+    }
+
     public function configurationProvider()
     {
         return [
